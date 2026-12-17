@@ -1,5 +1,5 @@
 {
-  "name": "slate-print",
+  "name": "@imdbsd/slate-print",
   "version": "0.0.1",
   "description": "fork of slate-fast-renderer, small renderer for read-only slate.js document",
   "main": "dist/commonjs/index.js",
