@@ -1,7 +1,7 @@
 {
-  "name": "slate-fast-renderer",
-  "version": "0.4.7",
-  "description": "small renderer for read-only slate.js document",
+  "name": "slate-print",
+  "version": "0.0.1",
+  "description": "fork of slate-fast-renderer, small renderer for read-only slate.js document",
   "main": "dist/commonjs/index.js",
   "module": "dist/esm/index.js",
   "types": "dist/types/index.d.ts",
