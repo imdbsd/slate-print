@@ -1,10 +1,16 @@
 import * as React from 'react';
-import type { RenderNodeFn, RenderMarkFn, RenderEditorFn, RenderTextFn, Plugin } from './plugin';
-import type { Value } from './types';
+import type {
+  RenderNodeFn,
+  RenderMarkFn,
+  RenderEditorFn,
+  RenderTextFn,
+  Plugin,
+} from './plugin';
+import type {Value} from './types';
 import defaultPlugin from './default-plugin';
 import Editor from './editor';
 
-export { default as Value } from './value';
+export {default as Value} from './value';
 export * as RenderUtils from './utils';
 
 type Props = {
@@ -21,7 +27,13 @@ export default class SlateRenderer extends React.PureComponent<Props> {
 
   constructor(props: Props) {
     super(props);
-    const { plugins = [], renderNode, renderMark, renderEditor, renderText } = props;
+    const {
+      plugins = [],
+      renderNode,
+      renderMark,
+      renderEditor,
+      renderText,
+    } = props;
     const propsPlugin: Plugin = {
       renderNode,
       renderMark,
@@ -51,6 +63,9 @@ export default class SlateRenderer extends React.PureComponent<Props> {
       value: this.props.value,
     };
 
-    return (editor.run(this.plugins as any, 'renderEditor' as any, props) as any) || null;
+    return (
+      (editor.run(this.plugins as any, 'renderEditor' as any, props) as any) ||
+      null
+    );
   }
 }

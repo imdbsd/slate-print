@@ -1,6 +1,6 @@
 import * as React from 'react';
-import type { Text as TextType } from '../types';
-import type { Plugin } from '../plugin';
+import type {Text as TextType} from '../types';
+import type {Plugin} from '../plugin';
 import Leaf from './Leaf';
 import Editor from '../editor';
 
@@ -13,7 +13,7 @@ type Props = {
 
 export default class TextNode extends React.PureComponent<Props> {
   render() {
-    const { editor, node, plugins } = this.props;
+    const {editor, node, plugins} = this.props;
     let offset = 0;
     return (
       <React.Fragment>

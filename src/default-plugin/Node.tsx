@@ -1,6 +1,6 @@
 import * as React from 'react';
-import type { Plugin } from '../plugin';
-import type { Node as NodeType, Document } from '../types';
+import type {Plugin} from '../plugin';
+import type {Node as NodeType, Document} from '../types';
 import Text from './Text';
 import Editor from '../editor';
 
@@ -14,7 +14,7 @@ type Props = {
 
 export default class Node extends React.PureComponent<Props> {
   render() {
-    const { editor, node, parent, block, plugins } = this.props;
+    const {editor, node, parent, block, plugins} = this.props;
 
     if ((node as any).object === 'text') {
       return (
@@ -47,7 +47,7 @@ export default class Node extends React.PureComponent<Props> {
     const key = editor.generateKey();
     const renderNodeProps: any = {
       node,
-      attributes: { 'data-key': key, key },
+      attributes: {'data-key': key, key},
       children,
       block,
       parent,
@@ -58,6 +58,12 @@ export default class Node extends React.PureComponent<Props> {
       decorations: [],
     };
 
-    return (editor.run(plugins as any, 'renderNode' as any, renderNodeProps) as any) || null;
+    return (
+      (editor.run(
+        plugins as any,
+        'renderNode' as any,
+        renderNodeProps
+      ) as any) || null
+    );
   }
 }

@@ -1,5 +1,5 @@
-import type { Plugin } from "./plugin";
-import type { Value } from "./types";
+import type {Plugin} from './plugin';
+import type {Value} from './types';
 
 export type Command<K extends keyof Plugin> = NonNullable<Plugin[K]>;
 
@@ -21,7 +21,7 @@ export default class Editor {
   run = <K extends keyof Plugin>(
     plugins: Array<Plugin>,
     command: K,
-    props: any,
+    props: any
   ): any => {
     let i = 0;
     const next = (): any => {
