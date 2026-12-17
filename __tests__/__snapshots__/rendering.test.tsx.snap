@@ -19,7 +19,7 @@ exports[`renders renderEditor 1`] = `
 `;
 
 exports[`renders renderToArray 1`] = `
-Array [
+[
   <p
     data-key="12"
   >
