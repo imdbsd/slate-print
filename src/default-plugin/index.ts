@@ -1,4 +1,3 @@
-// @flow
 import renderEditor from './renderEditor';
 import renderNode from './renderNode';
 import renderText from './renderText';

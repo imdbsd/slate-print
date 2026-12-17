@@ -1,37 +1,35 @@
-// @flow
 import * as React from 'react';
-import type {Plugin} from '../plugin';
-import type {Node as NodeType, Document, Block} from '../types';
+import type { Plugin } from '../plugin';
+import type { Node as NodeType, Document } from '../types';
 import Text from './Text';
 import Editor from '../editor';
 
 type Props = {
-  editor: Editor,
-  node: NodeType,
-  parent: Document | NodeType,
-  block: Block,
-  plugins: Array<Plugin>,
+  editor: Editor;
+  node: NodeType;
+  parent: Document | NodeType;
+  block: NodeType;
+  plugins: Array<Plugin>;
 };
 
 export default class Node extends React.PureComponent<Props> {
   render() {
-    const {editor, node, parent, block, plugins} = this.props;
+    const { editor, node, parent, block, plugins } = this.props;
 
-    if (node.object === 'text') {
+    if ((node as any).object === 'text') {
       return (
         <Text
           editor={editor}
-          node={node}
+          node={node as any}
           plugins={plugins}
-          // $FlowFixMe
-          parent={parent}
+          parent={parent as any}
         />
       );
     }
 
     const childrenNodes =
-      node.nodes &&
-      node.nodes.map((childNode, i) => {
+      (node as any).nodes &&
+      (node as any).nodes.map((childNode: any, i: number) => {
         const childBlock = childNode.object === 'block' ? childNode : block;
         return (
           <Node
@@ -46,10 +44,10 @@ export default class Node extends React.PureComponent<Props> {
       });
     const children = <React.Fragment>{childrenNodes}</React.Fragment>;
 
-    const {key} = node;
-    const renderNodeProps = {
+    const { key } = node as any;
+    const renderNodeProps: any = {
       node,
-      attributes: {'data-key': key, key},
+      attributes: { 'data-key': key, key },
       children,
       block,
       parent,
@@ -60,6 +58,6 @@ export default class Node extends React.PureComponent<Props> {
       decorations: [],
     };
 
-    return editor.run(plugins, 'renderNode', renderNodeProps) || null;
+    return (editor.run(plugins as any, 'renderNode' as any, renderNodeProps) as any) || null;
   }
 }
