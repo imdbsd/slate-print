@@ -30,18 +30,21 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/arrizalamin/slate-fast-renderer.git"
+    "url": "git+https://github.com/imdbsd/slate-print.git"
   },
   "keywords": [
     "slate",
     "renderer"
   ],
   "author": "Arrizal Amin",
+  "contributors": [
+    "Surya Darma"
+  ],
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/arrizalamin/slate-fast-renderer/issues"
+    "url": "https://github.com/imdbsd/slate-print/issues"
   },
-  "homepage": "https://github.com/arrizalamin/slate-fast-renderer#readme",
+  "homepage": "https://github.com/imdbsd/slate-print#readme",
   "peerDependencies": {
     "react": "^16.5.2"
   },
