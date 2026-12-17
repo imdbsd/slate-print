@@ -44,7 +44,7 @@ export default class Node extends React.PureComponent<Props> {
       });
     const children = <React.Fragment>{childrenNodes}</React.Fragment>;
 
-    const { key } = node as any;
+    const key = editor.generateKey();
     const renderNodeProps: any = {
       node,
       attributes: { 'data-key': key, key },

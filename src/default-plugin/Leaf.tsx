@@ -26,7 +26,7 @@ export default class Leaf extends React.PureComponent<Props> {
 
     return marks
       ? marks.reduce((children: React.ReactNode, mark: Mark): React.ReactNode => {
-          const key = generateKey();
+          const key = editor.generateKey();
           const renderLeafProps: any = {
             mark,
             attributes: { 'data-key': key, key },
