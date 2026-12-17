@@ -15,22 +15,22 @@ export default class Editor {
 
   generateKey = () => {
     const key = this.key++;
-    return this.generateId ? `${this.generateId()}-${key}` : key;
+    return this.generateId ? `${this.generateId()}-${key}` : `${key}`;
   };
 
   run = <K extends keyof Plugin>(
     plugins: Array<Plugin>,
     command: K,
     props: any
-  ): any => {
+  ) => {
     let i = 0;
-    const next = (): any => {
+    const next = () => {
       const plugin = plugins[i];
       i = i + 1;
       if (!plugin) {
         return null;
       }
-      const pluginCommand = (plugin as any)[command];
+      const pluginCommand = plugin[command];
       if (!pluginCommand) {
         return next();
       }

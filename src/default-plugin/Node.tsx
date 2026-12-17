@@ -1,54 +1,47 @@
 import * as React from 'react';
-import type {Plugin} from '../plugin';
+import type {Plugin, RenderNodeProps} from '../plugin';
 import type {Node as NodeType, Document} from '../types';
 import Text from './Text';
 import Editor from '../editor';
 
-type Props = {
+interface Props {
   editor: Editor;
   node: NodeType;
   parent: Document | NodeType;
   block: NodeType;
   plugins: Array<Plugin>;
-};
+}
 
-export default class Node extends React.PureComponent<Props> {
-  render() {
-    const {editor, node, parent, block, plugins} = this.props;
-
-    if ((node as any).object === 'text') {
+const Node = React.memo<Props>(({editor, node, parent, block, plugins}) => {
+  const renderChildren = React.useCallback(
+    (childNode: NodeType, i: number) => {
+      const childBlock = childNode.object === 'block' ? childNode : block;
       return (
-        <Text
+        <Node
+          key={i.toString()}
           editor={editor}
-          node={node as any}
+          node={childNode}
+          parent={node}
+          block={childBlock}
           plugins={plugins}
-          parent={parent as any}
         />
       );
-    }
+    },
+    [block, editor, node, plugins]
+  );
 
-    const childrenNodes =
-      (node as any).nodes &&
-      (node as any).nodes.map((childNode: any, i: number) => {
-        const childBlock = childNode.object === 'block' ? childNode : block;
-        return (
-          <Node
-            key={i.toString()}
-            editor={editor}
-            node={childNode}
-            parent={node}
-            block={childBlock}
-            plugins={plugins}
-          />
-        );
-      });
-    const children = <React.Fragment>{childrenNodes}</React.Fragment>;
+  if (node.object === 'text') {
+    return (
+      <Text editor={editor} node={node} plugins={plugins} parent={parent} />
+    );
+  }
 
-    const key = editor.generateKey();
-    const renderNodeProps: any = {
+  const key = editor.generateKey();
+  return (
+    editor.run(plugins, 'renderNode', {
       node,
       attributes: {'data-key': key, key},
-      children,
+      children: node.nodes?.map(renderChildren) || <></>,
       block,
       parent,
       editor,
@@ -56,14 +49,10 @@ export default class Node extends React.PureComponent<Props> {
       isFocused: false,
       isSelected: false,
       decorations: [],
-    };
+    } satisfies RenderNodeProps) || null
+  );
+});
 
-    return (
-      (editor.run(
-        plugins as any,
-        'renderNode' as any,
-        renderNodeProps
-      ) as any) || null
-    );
-  }
-}
+Node.displayName = 'Node';
+
+export default Node;

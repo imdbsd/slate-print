@@ -1,10 +1,11 @@
 import React from 'react';
 import renderer from 'react-test-renderer';
-import SlateRenderer, { Value, RenderUtils } from '../src';
+import SlateRenderer, {Value, RenderUtils} from '../src';
 import renderNode from './renderNode';
 import renderEditor from './renderEditor';
+import {ValueJSON} from '../src/types';
 
-const valueJSON = {
+const valueJSON: ValueJSON = {
   document: {
     nodes: [
       {
@@ -26,19 +27,19 @@ const valueJSON = {
 };
 
 it('renders correctly', () => {
-  const value = Value.fromJSON(valueJSON as any);
-  const component = <SlateRenderer value={value} renderNode={renderNode as any} />;
+  const value = Value.fromJSON(valueJSON);
+  const component = <SlateRenderer value={value} renderNode={renderNode} />;
   const tree = renderer.create(component).toJSON();
   expect(tree).toMatchSnapshot();
 });
 
 it('renders renderEditor', () => {
-  const value = Value.fromJSON(valueJSON as any);
+  const value = Value.fromJSON(valueJSON);
   const component = (
     <SlateRenderer
       value={value}
-      renderNode={renderNode as any}
-      renderEditor={renderEditor as any}
+      renderNode={renderNode}
+      renderEditor={renderEditor}
     />
   );
   const tree = renderer.create(component).toJSON();
@@ -47,9 +48,13 @@ it('renders renderEditor', () => {
 });
 
 it('renders renderToArray', () => {
-  const value = Value.fromJSON(valueJSON as any);
-  const blocks = RenderUtils.renderToArray({ value, renderNode: renderNode as any, renderEditor: renderEditor as any });
-  const trees = blocks.map((block: any) => renderer.create(block).toJSON());
+  const value = Value.fromJSON(valueJSON);
+  const blocks = RenderUtils.renderToArray({
+    value,
+    renderNode: renderNode,
+    renderEditor: renderEditor,
+  });
+  const trees = blocks.map((block) => renderer.create(block).toJSON());
 
   expect(trees).toMatchSnapshot();
 });

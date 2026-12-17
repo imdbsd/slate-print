@@ -5,6 +5,7 @@ import type {
   RenderEditorFn,
   RenderTextFn,
   Plugin,
+  RenderEditorProps,
 } from './plugin';
 import type {Value} from './types';
 import defaultPlugin from './default-plugin';
@@ -13,39 +14,39 @@ import Editor from './editor';
 export {default as Value} from './value';
 export * as RenderUtils from './utils';
 
-type Props = {
+interface Props {
   value: Value;
   renderNode?: RenderNodeFn;
   renderMark?: RenderMarkFn;
   renderEditor?: RenderEditorFn;
   renderText?: RenderTextFn;
   plugins?: Array<Plugin>;
-};
+}
 
-export default class SlateRenderer extends React.PureComponent<Props> {
-  plugins: Array<Plugin>;
+const SlateRenderer = React.memo<Props>(
+  ({
+    value,
+    renderEditor,
+    renderMark,
+    renderNode,
+    renderText,
+    plugins: propsPlugins,
+  }) => {
+    const editor = React.useRef(new Editor(value)).current;
+    const plugins = React.useMemo<Array<Plugin>>(() => {
+      return [
+        {
+          renderNode,
+          renderMark,
+          renderEditor,
+          renderText,
+        },
+        ...propsPlugins,
+        defaultPlugin,
+      ];
+    }, [renderNode, renderMark, renderEditor, renderText, propsPlugins]);
 
-  constructor(props: Props) {
-    super(props);
-    const {
-      plugins = [],
-      renderNode,
-      renderMark,
-      renderEditor,
-      renderText,
-    } = props;
-    const propsPlugin: Plugin = {
-      renderNode,
-      renderMark,
-      renderEditor,
-      renderText,
-    };
-    this.plugins = [propsPlugin, ...plugins, defaultPlugin as any];
-  }
-
-  render() {
-    const editor = new Editor(this.props.value);
-    const props: any = {
+    return editor.run(plugins, 'renderEditor', {
       autoCorrect: false,
       autoFocus: false,
       className: '',
@@ -53,19 +54,18 @@ export default class SlateRenderer extends React.PureComponent<Props> {
       id: '',
       onChange: () => {},
       options: {},
-      plugins: this.plugins,
+      plugins,
       readOnly: true,
       role: '',
       schema: {},
       spellCheck: false,
       style: {},
       tabIndex: 0,
-      value: this.props.value,
-    };
-
-    return (
-      (editor.run(this.plugins as any, 'renderEditor' as any, props) as any) ||
-      null
-    );
+      value,
+    } satisfies RenderEditorProps);
   }
-}
+);
+
+SlateRenderer.displayName = 'SlateRenderer';
+
+export default SlateRenderer;
