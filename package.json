@@ -31,9 +31,9 @@
     "build": "node scripts/build.mjs && tsc -p tsconfig.build.json",
     "test": "jest",
     "release:publish": "pnpm publish --tag",
-    "release:tag:patch": "pnpm version patch && release:publish",
-    "release:tag:minor": "pnpm version minor && release:publish",
-    "release:tag:major": "pnpm version major && release:publish"
+    "release:tag:patch": "pnpm version patch && pnpm release:publish",
+    "release:tag:minor": "pnpm version minor && pnpm release:publish",
+    "release:tag:major": "pnpm version major && pnpm release:publish"
   },
   "repository": {
     "type": "git",
