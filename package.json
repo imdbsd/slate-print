@@ -28,7 +28,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "node scripts/build.mjs && tsc -p tsconfig.build.json",
+    "build": "node scripts/build.mjs && tsc -p tsconfig.build.json && node scripts/postbuild.mjs",
     "test:unit": "jest",
     "test:ts": "pnpm tsc --noEmit --skipLibCheck",
     "release:publish": "pnpm publish --tag",

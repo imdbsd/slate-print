@@ -25,14 +25,12 @@ export const getTextFromTextNode = (text: TextJSON): string =>
 
 export const getTextFromNode = (node: NodeJSON): string =>
   node.object === 'text'
-    ? getTextFromTextNode(node as TextJSON)
-    : Array.isArray((node as any).nodes)
-      ? (node as any).nodes.reduce(
+    ? getTextFromTextNode(node)
+    : Array.isArray(node.nodes)
+      ? node.nodes.reduce(
           (textStr: string, n: NodeJSON) =>
             textStr +
-            (n.object === 'text'
-              ? getTextFromTextNode(n as TextJSON)
-              : getTextFromNode(n)),
+            (n.object === 'text' ? getTextFromTextNode(n) : getTextFromNode(n)),
           ''
         )
       : '';
@@ -113,7 +111,7 @@ const getDocumentFromJSON = (documentJSON: DocumentJSON): Document =>
     nodes: documentJSON.nodes && documentJSON.nodes.map(getBlockFromJSON),
   }) as Document;
 
-export default {
+const Value = {
   fromJSON: (valueJSON: ValueJSON): Value => ({
     object: 'value',
     key: generateKey(),
@@ -121,3 +119,5 @@ export default {
     document: valueJSON.document && getDocumentFromJSON(valueJSON.document),
   }),
 };
+
+export default Value;

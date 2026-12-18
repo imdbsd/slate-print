@@ -13,6 +13,7 @@ import Editor from './editor';
 
 export {default as Value} from './value';
 export * as RenderUtils from './utils';
+export * from './types';
 
 interface Props {
   value: Value;

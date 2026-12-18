@@ -4,8 +4,19 @@ import type {
   RenderMarkFn,
   RenderEditorFn,
   Plugin,
+  RenderToArrayProps,
 } from './plugin';
-import type {Value} from './types';
+import type {
+  Block,
+  BlockJSON,
+  Inline,
+  InlineJSON,
+  Node,
+  NodeJSON,
+  Text,
+  TextJSON,
+  Value,
+} from './types';
 import defaultPlugin from './default-plugin';
 import Editor from './editor';
 
@@ -14,15 +25,16 @@ export {default as Value} from './value';
 let n = 0;
 export const generateKey = () => `${n++}`;
 
-type Props = {
+interface Props {
   value: Value;
+  generateId?: () => string;
   renderNode?: RenderNodeFn;
   renderMark?: RenderMarkFn;
   renderEditor?: RenderEditorFn;
   plugins?: Array<Plugin>;
-};
+}
 
-export const renderToArray = (props: Props): Array<React.ReactNode> => {
+export const renderToArray = (props: Props) => {
   const {renderNode, renderMark, renderEditor} = props;
   const propsPlugin: Plugin = {
     renderNode: renderNode as any,
@@ -34,17 +46,84 @@ export const renderToArray = (props: Props): Array<React.ReactNode> => {
     ...(props.plugins || []),
     defaultPlugin as any,
   ];
-  const editor = new Editor(props.value);
-  const renderToArrayProps = {
-    plugins,
-    value: props.value,
-  } as any;
+  const editor = new Editor(props.value, props.generateId);
 
   return (
-    (editor.run(
-      plugins as any,
-      'renderToArray' as any,
-      renderToArrayProps
-    ) as any) || []
+    (editor.run(plugins, 'renderToArray', {
+      plugins,
+      value: props.value,
+    } satisfies RenderToArrayProps) as Array<React.ReactNode>) || []
   );
+};
+
+export const isBlock = (node: any): node is Block =>
+  typeof node === 'object' && node.object === 'block';
+export const isInline = (node: any): node is Inline =>
+  typeof node === 'object' && node.object === 'inline';
+export const isText = (node: any): node is Text =>
+  typeof node === 'object' && node.object === 'text';
+
+export const isBlockType = <T extends Block = Block>(
+  node: any,
+  type: Block['type']
+): node is T => isBlock(node) && node.type === type;
+
+export const isBlockJSONType = <T extends BlockJSON = BlockJSON>(
+  node: any,
+  type: BlockJSON['type']
+): node is T => isBlock(node) && node.type === type;
+
+export const isInlineType = <T extends Inline = Inline>(
+  node: any,
+  type: Inline['type']
+): node is T => isInline(node) && node.type === type;
+
+export const isInlineJSONType = <T extends InlineJSON = InlineJSON>(
+  node: any,
+  type: InlineJSON['type']
+): node is T => isInline(node) && node.type === type;
+
+export const isTextType = <T extends Text = Text>(
+  node: any,
+  type?: string
+): node is T => {
+  if (isText(node)) {
+    if (typeof type === 'string' && 'type' in node) {
+      return node.type === type;
+    }
+    return true;
+  }
+  return false;
+};
+export const isTextJSONType = <T extends TextJSON = TextJSON>(
+  node: any,
+  type?: string
+): node is T => {
+  if (isText(node)) {
+    if (typeof type === 'string' && 'type' in node) {
+      return node.type === type;
+    }
+    return true;
+  }
+  return false;
+};
+
+export const isNodeType = <T extends Node>(
+  node: any,
+  type: string
+): node is T =>
+  isBlockType(node, type) || isInlineType(node, type) || isTextType(node, type);
+
+export const isNodeJSONType = <T extends NodeJSON = NodeJSON>(
+  node: any,
+  type: string
+): node is T =>
+  isBlockJSONType(node, type) ||
+  isInlineJSONType(node, type) ||
+  isTextJSONType(node, type);
+
+export const getData = (node: Node, field: string) => {
+  if (isBlock(node) || isInline(node)) {
+    return node.data.get(field);
+  }
 };
