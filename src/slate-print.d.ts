@@ -1,7 +1,7 @@
 /**
  * Augment this module to customize node types globally or per scope:
  *
- * declare module 'slate-print' {
+ * declare module '@imdbsd/slate-print' {
  *   export interface CustomTypes {
  *     Block: MyBlock;
  *   }
