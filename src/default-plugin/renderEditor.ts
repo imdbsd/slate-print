@@ -1,11 +1,14 @@
 import * as React from 'react';
-import type { RenderEditorProps } from '../plugin';
+import type {RenderEditorProps} from '../plugin';
 import Node from './Node';
 import Editor from '../editor';
 
-const renderEditor = (props: RenderEditorProps, editor: Editor): React.ReactNode => {
-  const { value, plugins } = props;
-  const { document } = value as any;
+const renderEditor = (
+  props: RenderEditorProps,
+  editor: Editor
+): React.ReactNode => {
+  const {value, plugins} = props;
+  const {document} = value as any;
 
   if (document && (document as any).nodes) {
     return React.createElement(

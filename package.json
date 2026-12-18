@@ -28,12 +28,14 @@
     "access": "public"
   },
   "scripts": {
-    "build": "node scripts/build.mjs && tsc -p tsconfig.build.json",
-    "test": "jest",
+    "build": "node scripts/build.mjs && tsc -p tsconfig.build.json && node scripts/postbuild.mjs",
+    "test:unit": "jest",
+    "test:ts": "pnpm tsc --noEmit --skipLibCheck",
     "release:publish": "pnpm publish --tag",
     "release:tag:patch": "pnpm version patch && pnpm release:publish",
     "release:tag:minor": "pnpm version minor && pnpm release:publish",
-    "release:tag:major": "pnpm version major && pnpm release:publish"
+    "release:tag:major": "pnpm version major && pnpm release:publish",
+    "prepublishOnly": "pnpm test:ts && pnpm build"
   },
   "repository": {
     "type": "git",
@@ -56,16 +58,24 @@
     "react": "^16.5.2"
   },
   "devDependencies": {
+    "@eslint-react/eslint-plugin": "^5.30.9",
+    "@eslint/js": "^10.0.1",
     "@types/jest": "^29.5.12",
-    "@types/react": "^16.14.60",
+    "@types/react": "19.2.10",
+    "@types/react-dom": "19.2.4",
     "@types/react-test-renderer": "^19.3.1",
     "esbuild": "^0.23.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-prettier": "^5.5.7",
+    "globals": "^17.15.0",
     "jest": "^29.7.0",
     "jest-environment-jsdom": "^30.5.2",
-    "react": "^16.5.2",
-    "react-dom": "^16.5.2",
-    "react-test-renderer": "^16.5.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-test-renderer": "^19.3.1",
     "ts-jest": "^29.4.15",
-    "typescript": "^5.5.4"
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.59.0"
   }
 }

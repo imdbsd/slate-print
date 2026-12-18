@@ -15,7 +15,7 @@ import type {
   MarkJSON,
   Mark,
 } from './types';
-import { generateKey } from './utils';
+import {generateKey} from './utils';
 
 export const getTextFromTextNode = (text: TextJSON): string =>
   text.leaves.reduce(
@@ -25,28 +25,32 @@ export const getTextFromTextNode = (text: TextJSON): string =>
 
 export const getTextFromNode = (node: NodeJSON): string =>
   node.object === 'text'
-    ? getTextFromTextNode(node as TextJSON)
-    : Array.isArray((node as any).nodes)
-      ? (node as any).nodes.reduce(
+    ? getTextFromTextNode(node)
+    : Array.isArray(node.nodes)
+      ? node.nodes.reduce(
           (textStr: string, n: NodeJSON) =>
-            textStr + (n.object === 'text' ? getTextFromTextNode(n as TextJSON) : getTextFromNode(n)),
+            textStr +
+            (n.object === 'text' ? getTextFromTextNode(n) : getTextFromNode(n)),
           ''
         )
       : '';
 
 const getDataFromJSON = (dataJSON?: DataJSON | null): Data =>
-  dataJSON ? new Map(Object.entries(dataJSON) as Array<[string, unknown]>) : new Map();
+  dataJSON
+    ? new Map(Object.entries(dataJSON) as Array<[string, unknown]>)
+    : new Map();
 
-const getBlockFromJSON = (blockJSON: BlockJSON): Block => ({
-  object: 'block',
-  type: blockJSON.type,
-  key: generateKey(),
-  data: getDataFromJSON(blockJSON.data),
-  nodes: blockJSON.nodes && blockJSON.nodes.map(getNodeFromJSON as any),
-  get text() {
-    return getTextFromNode(blockJSON as any);
-  },
-} as Block);
+const getBlockFromJSON = (blockJSON: BlockJSON): Block =>
+  ({
+    object: 'block',
+    type: blockJSON.type,
+    key: generateKey(),
+    data: getDataFromJSON(blockJSON.data),
+    nodes: blockJSON.nodes && blockJSON.nodes.map(getNodeFromJSON as any),
+    get text() {
+      return getTextFromNode(blockJSON as any);
+    },
+  }) as Block;
 
 const getMarkFromJSON = (markJSON: MarkJSON): Mark => ({
   key: generateKey(),
@@ -54,11 +58,12 @@ const getMarkFromJSON = (markJSON: MarkJSON): Mark => ({
   data: getDataFromJSON(markJSON.data),
 });
 
-const getLeafFromJSON = (leafJSON: LeafJSON): Leaf => ({
-  key: generateKey(),
-  text: leafJSON.text,
-  marks: leafJSON.marks && leafJSON.marks.map(getMarkFromJSON),
-} as Leaf);
+const getLeafFromJSON = (leafJSON: LeafJSON): Leaf =>
+  ({
+    key: generateKey(),
+    text: leafJSON.text,
+    marks: leafJSON.marks && leafJSON.marks.map(getMarkFromJSON),
+  }) as Leaf;
 
 const getNodeFromJSON = (nodeJSON: NodeJSON): Node => {
   switch (nodeJSON.object) {
@@ -70,7 +75,9 @@ const getNodeFromJSON = (nodeJSON: NodeJSON): Node => {
         type: (nodeJSON as any).type,
         key: generateKey(),
         data: getDataFromJSON((nodeJSON as any).data),
-        nodes: (nodeJSON as any).nodes && (nodeJSON as any).nodes.map(getNodeFromJSON),
+        nodes:
+          (nodeJSON as any).nodes &&
+          (nodeJSON as any).nodes.map(getNodeFromJSON),
         get text() {
           return getTextFromNode(nodeJSON as any);
         },
@@ -86,21 +93,25 @@ const getNodeFromJSON = (nodeJSON: NodeJSON): Node => {
           return getTextFromNode(nodeJSON as any);
         },
         get marks() {
-          return leaves.reduce((marks: any[], leaf: any) => marks.concat(leaf.marks || []), []);
+          return leaves.reduce(
+            (marks: any[], leaf: any) => marks.concat(leaf.marks || []),
+            []
+          );
         },
       } as any;
     }
   }
 };
 
-const getDocumentFromJSON = (documentJSON: DocumentJSON): Document => ({
-  object: 'document',
-  key: generateKey(),
-  data: getDataFromJSON(documentJSON.data),
-  nodes: documentJSON.nodes && documentJSON.nodes.map(getBlockFromJSON),
-} as Document);
+const getDocumentFromJSON = (documentJSON: DocumentJSON): Document =>
+  ({
+    object: 'document',
+    key: generateKey(),
+    data: getDataFromJSON(documentJSON.data),
+    nodes: documentJSON.nodes && documentJSON.nodes.map(getBlockFromJSON),
+  }) as Document;
 
-export default {
+const Value = {
   fromJSON: (valueJSON: ValueJSON): Value => ({
     object: 'value',
     key: generateKey(),
@@ -108,3 +119,5 @@ export default {
     document: valueJSON.document && getDocumentFromJSON(valueJSON.document),
   }),
 };
+
+export default Value;

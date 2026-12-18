@@ -1,5 +1,5 @@
 import * as React from 'react';
-import type { Value, Node, Document, Mark } from './types';
+import type {Value, Node, Document, Mark} from './types';
 import type Editor from './editor';
 
 export type RenderEditorProps = {
