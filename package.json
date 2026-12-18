@@ -34,7 +34,8 @@
     "release:publish": "pnpm publish --tag",
     "release:tag:patch": "pnpm version patch && pnpm release:publish",
     "release:tag:minor": "pnpm version minor && pnpm release:publish",
-    "release:tag:major": "pnpm version major && pnpm release:publish"
+    "release:tag:major": "pnpm version major && pnpm release:publish",
+    "prepublishOnly": "pnpm test:ts && pnpm build"
   },
   "repository": {
     "type": "git",
