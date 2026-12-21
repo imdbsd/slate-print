@@ -1,6 +1,6 @@
-import type {CustomTypes, ScopeTypes} from '@imdbsd/slate-print';
+import type {CustomTypes, ScopeTypes} from './slate-print';
 
-export type {CustomTypes, ScopeTypes} from '@imdbsd/slate-print';
+export type {CustomTypes, ScopeTypes} from './slate-print';
 
 /**
  * Customizing type

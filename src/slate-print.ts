@@ -12,12 +12,10 @@
  *   }
  * }
  */
-declare module '@imdbsd/slate-print' {
-  export interface CustomTypes {
-    [key: string]: unknown;
-  }
+export interface CustomTypes {
+  [key: string]: unknown;
+}
 
-  export interface ScopeTypes {
-    [key: string]: unknown;
-  }
+export interface ScopeTypes {
+  [key: string]: unknown;
 }
