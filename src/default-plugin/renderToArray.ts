@@ -1,12 +1,12 @@
 import * as React from 'react';
-import type {RenderToArrayProps} from '../types';
+import type {RenderToArrayPluginProps, RenderToArrayValue} from '../types';
 import Node from './Node';
 import Editor from '../editor';
 
 const renderToArray = <TScope extends string = string>(
-  props: RenderToArrayProps<TScope>,
+  props: RenderToArrayPluginProps<TScope>,
   editor: Editor<TScope>
-): Array<React.ReactNode> => {
+): RenderToArrayValue => {
   const {value, plugins} = props;
   const {document} = value as any;
 

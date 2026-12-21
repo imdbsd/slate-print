@@ -135,7 +135,7 @@ export type Inline<TScope extends string = string> = ExtendedType<
   BaseInline<TScope>
 >;
 
-type BaseBlockJSON<TScope extends string = string> = {
+export type BaseBlockJSON<TScope extends string = string> = {
   type: string;
   nodes?: Array<NodeJSON<TScope>>;
   data?: DataJSON;
@@ -272,10 +272,21 @@ export type RenderTextProps = {
   text: string;
   attributes: Record<string, any>;
 };
-export type RenderToArrayProps<TScope extends string = string> = {
+export type RenderToArrayPluginProps<TScope extends string = string> = {
   plugins: Array<Plugin<TScope>>;
   value: Value<TScope>;
 };
+
+export type RenderToArrayProps<TScope extends string = string> = {
+  value: Value<TScope>;
+  generateId?: () => string;
+  renderNode?: RenderNodeFn<TScope>;
+  renderMark?: RenderMarkFn<TScope>;
+  renderEditor?: RenderEditorFn<TScope>;
+  plugins?: Array<Plugin<TScope>>;
+};
+
+export type RenderToArrayValue = Array<React.ReactNode>;
 
 export type RenderEditorFn<TScope extends string = string> = (
   props: RenderEditorProps<TScope>,
@@ -298,10 +309,10 @@ export type RenderTextFn<TScope extends string = string> = (
   next: NextFn
 ) => React.ReactNode | null | undefined;
 export type RenderToArrayFn<TScope extends string = string> = (
-  props: RenderToArrayProps<TScope>,
+  props: RenderToArrayPluginProps<TScope>,
   editor: Editor<TScope>,
   next: NextFn
-) => Array<React.ReactNode>;
+) => RenderToArrayValue;
 
 export type Plugin<TScope extends string = string> = {
   renderEditor?: RenderEditorFn<TScope>;
