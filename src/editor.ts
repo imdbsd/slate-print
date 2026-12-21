@@ -1,4 +1,4 @@
-import type {Plugin, Value} from './types';
+import type {Plugin, ValueType} from './types';
 
 export type Command<
   K extends keyof Plugin<TScope>,
@@ -6,11 +6,11 @@ export type Command<
 > = NonNullable<Plugin<TScope>[K]>;
 
 export default class Editor<TScope extends string = string> {
-  value: Value<TScope>;
+  value: ValueType<TScope>;
   key: number = 0;
   generateId: typeof undefined | (() => string) = undefined;
 
-  constructor(value: Value<TScope>, generateId?: () => string) {
+  constructor(value: ValueType<TScope>, generateId?: () => string) {
     this.value = value;
     this.generateId = generateId;
   }

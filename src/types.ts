@@ -220,7 +220,7 @@ export type ValueJSON<TScope extends string = string> = {
   data?: Record<string, unknown>;
 };
 
-export type Value<TScope extends string = string> = {
+export type ValueType<TScope extends string = string> = {
   key: string;
   object?: 'value';
   document?: Document<TScope>;
@@ -244,7 +244,7 @@ export type RenderEditorProps<TScope extends string = string> = {
   spellCheck: boolean;
   style: Record<string, unknown>;
   tabIndex: number;
-  value: Value<TScope>;
+  value: ValueType<TScope>;
 };
 export type RenderNodeProps<TScope extends string = string> = {
   attributes: Record<string, any>;
@@ -274,11 +274,11 @@ export type RenderTextProps = {
 };
 export type RenderToArrayPluginProps<TScope extends string = string> = {
   plugins: Array<Plugin<TScope>>;
-  value: Value<TScope>;
+  value: ValueType<TScope>;
 };
 
 export type RenderToArrayProps<TScope extends string = string> = {
-  value: Value<TScope>;
+  value: ValueType<TScope>;
   generateId?: () => string;
   renderNode?: RenderNodeFn<TScope>;
   renderMark?: RenderMarkFn<TScope>;

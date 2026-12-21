@@ -1,6 +1,6 @@
 import type {
   ValueJSON,
-  Value,
+  ValueType,
   Data,
   DataJSON,
   Document,
@@ -159,7 +159,7 @@ const getDocumentFromJSON = <TScope extends string>(
 const Value = {
   fromJSON: <TScope extends string = string>(
     valueJSON: ValueJSON<TScope>
-  ): Value<TScope> => ({
+  ): ValueType<TScope> => ({
     object: 'value',
     key: generateKey(),
     data: getDataFromJSON(valueJSON.data),

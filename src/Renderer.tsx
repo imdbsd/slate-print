@@ -1,6 +1,6 @@
 import * as React from 'react';
 import type {
-  Value,
+  ValueType,
   RenderNodeFn,
   RenderMarkFn,
   RenderEditorFn,
@@ -12,7 +12,7 @@ import {getDefaultPlugin} from './default-plugin';
 import Editor from './editor';
 
 interface Props<TScope extends string> {
-  value: Value<TScope>;
+  value: ValueType<TScope>;
   renderNode?: RenderNodeFn<TScope>;
   renderMark?: RenderMarkFn<TScope>;
   renderEditor?: RenderEditorFn<TScope>;
