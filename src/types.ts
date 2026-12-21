@@ -121,7 +121,7 @@ export type InlineJSON<TScope extends string = string> = ExtendedType<
   BaseInlineJSON<TScope>
 >;
 
-type BaseInline<TScope extends string = string> = {
+export type BaseInline<TScope extends string = string> = {
   key: string;
   text: string;
   type: string;
