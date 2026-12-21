@@ -1,21 +1,30 @@
 import * as React from 'react';
-import type {Plugin, RenderNodeProps} from '../plugin';
+import type {Plugin, RenderNodeProps} from '../types';
 import type {Node as NodeType, Document} from '../types';
 import Text from './Text';
 import Editor from '../editor';
 
-interface Props {
-  editor: Editor;
-  node: NodeType;
-  parent: Document | NodeType;
-  block: NodeType;
-  plugins: Array<Plugin>;
+interface Props<TScope extends string> {
+  editor: Editor<TScope>;
+  node: NodeType<TScope>;
+  parent: Document<TScope> | NodeType<TScope>;
+  block: NodeType<TScope>;
+  plugins: Array<Plugin<TScope>>;
 }
 
-const Node = React.memo<Props>(({editor, node, parent, block, plugins}) => {
+const NodeInner = <TScope extends string>({
+  editor,
+  node,
+  parent,
+  block,
+  plugins,
+}: Props<TScope>) => {
+  const nodeAny = node as any;
+
   const renderChildren = React.useCallback(
-    (childNode: NodeType, i: number) => {
-      const childBlock = childNode.object === 'block' ? childNode : block;
+    (childNode: NodeType<TScope>, i: number) => {
+      const childBlock =
+        (childNode as any).object === 'block' ? childNode : block;
       return (
         <Node
           key={i.toString()}
@@ -30,9 +39,14 @@ const Node = React.memo<Props>(({editor, node, parent, block, plugins}) => {
     [block, editor, node, plugins]
   );
 
-  if (node.object === 'text') {
+  if (nodeAny.object === 'text') {
     return (
-      <Text editor={editor} node={node} plugins={plugins} parent={parent} />
+      <Text<TScope>
+        editor={editor}
+        node={node as any}
+        plugins={plugins}
+        parent={parent}
+      />
     );
   }
 
@@ -41,7 +55,7 @@ const Node = React.memo<Props>(({editor, node, parent, block, plugins}) => {
     editor.run(plugins, 'renderNode', {
       node,
       attributes: {'data-key': key, key},
-      children: node.nodes?.map(renderChildren) || <></>,
+      children: nodeAny.nodes?.map(renderChildren) || <></>,
       block,
       parent,
       editor,
@@ -49,10 +63,12 @@ const Node = React.memo<Props>(({editor, node, parent, block, plugins}) => {
       isFocused: false,
       isSelected: false,
       decorations: [],
-    } satisfies RenderNodeProps) || null
+    } satisfies RenderNodeProps<TScope>) || null
   );
-});
+};
 
-Node.displayName = 'Node';
+const Node = React.memo(NodeInner) as typeof NodeInner;
+
+(Node as any).displayName = 'Node';
 
 export default Node;

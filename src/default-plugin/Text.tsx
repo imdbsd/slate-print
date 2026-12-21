@@ -1,22 +1,26 @@
 import * as React from 'react';
 import type {Document, Node, Text as TextType} from '../types';
-import type {Plugin} from '../plugin';
+import type {Plugin} from '../types';
 import Leaf from './Leaf';
 import Editor from '../editor';
 
-interface Props {
-  editor: Editor;
-  node: TextType;
-  parent: Document | Node;
-  plugins: Array<Plugin>;
+interface Props<TScope extends string> {
+  editor: Editor<TScope>;
+  node: TextType<TScope>;
+  parent: Document<TScope> | Node<TScope>;
+  plugins: Array<Plugin<TScope>>;
 }
 
-const TextNode = React.memo<Props>(({editor, node, plugins}) => {
+const TextNodeInner = <TScope extends string>({
+  editor,
+  node,
+  plugins,
+}: Props<TScope>) => {
   let offset = 0;
 
   return (
     <>
-      {node.leaves.map((leaf, index) => {
+      {(node as any).leaves.map((leaf: any, index: number) => {
         offset += (leaf.text || '').length;
         return (
           <Leaf
@@ -32,8 +36,10 @@ const TextNode = React.memo<Props>(({editor, node, plugins}) => {
       })}
     </>
   );
-});
+};
 
-TextNode.displayName = 'TextNode';
+const TextNode = React.memo(TextNodeInner) as typeof TextNodeInner;
+
+(TextNode as any).displayName = 'TextNode';
 
 export default TextNode;

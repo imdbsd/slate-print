@@ -1,3 +1,6 @@
+import * as React from 'react';
+import type Editor from './editor';
+
 /**
  * Augment this module to customize node types globally or per scope:
  *
@@ -222,4 +225,88 @@ export type Value<TScope extends string = string> = {
   object?: 'value';
   document?: Document<TScope>;
   data?: Data;
+};
+
+export type NextFn = () => React.ReactNode | null | undefined;
+
+export type RenderEditorProps<TScope extends string = string> = {
+  autoCorrect: boolean;
+  autoFocus: boolean;
+  className: string;
+  editor: Editor<TScope>;
+  id: string;
+  onChange: (...args: any[]) => any;
+  options: Record<string, unknown>;
+  plugins: Array<Plugin<TScope>>;
+  readOnly: boolean;
+  role: string;
+  schema: Record<string, unknown>;
+  spellCheck: boolean;
+  style: Record<string, unknown>;
+  tabIndex: number;
+  value: Value<TScope>;
+};
+export type RenderNodeProps<TScope extends string = string> = {
+  attributes: Record<string, any>;
+  children: React.ReactNode;
+  node: Node<TScope>;
+  parent: Document<TScope> | Node<TScope>;
+  editor: Editor<TScope>;
+  readOnly: boolean;
+  isFocused: boolean;
+  isSelected: boolean;
+  decorations: Array<any>;
+  block: Node<TScope>;
+};
+export type RenderMarkProps<TScope extends string = string> = {
+  mark: Mark<TScope>;
+  attributes: Record<string, any>;
+  children: React.ReactNode;
+  editor: Editor<TScope>;
+  marks: Array<Mark<TScope>>;
+  node?: Node<TScope> | null;
+  offset: number;
+  text: string;
+};
+export type RenderTextProps = {
+  text: string;
+  attributes: Record<string, any>;
+};
+export type RenderToArrayProps<TScope extends string = string> = {
+  plugins: Array<Plugin<TScope>>;
+  value: Value<TScope>;
+};
+
+export type RenderEditorFn<TScope extends string = string> = (
+  props: RenderEditorProps<TScope>,
+  editor: Editor<TScope>,
+  next: NextFn
+) => React.ReactNode | null | undefined;
+export type RenderNodeFn<TScope extends string = string> = (
+  props: RenderNodeProps<TScope>,
+  editor: Editor<TScope>,
+  next: NextFn
+) => React.ReactNode | null | undefined;
+export type RenderMarkFn<TScope extends string = string> = (
+  props: RenderMarkProps<TScope>,
+  editor: Editor<TScope>,
+  next: NextFn
+) => React.ReactNode | null | undefined;
+export type RenderTextFn<TScope extends string = string> = (
+  props: RenderTextProps,
+  editor: Editor<TScope>,
+  next: NextFn
+) => React.ReactNode | null | undefined;
+export type RenderToArrayFn<TScope extends string = string> = (
+  props: RenderToArrayProps<TScope>,
+  editor: Editor<TScope>,
+  next: NextFn
+) => Array<React.ReactNode>;
+
+export type Plugin<TScope extends string = string> = {
+  renderEditor?: RenderEditorFn<TScope>;
+  renderNode?: RenderNodeFn<TScope>;
+  renderMark?: RenderMarkFn<TScope>;
+  renderText?: RenderTextFn<TScope>;
+  renderToArray?: RenderToArrayFn<TScope>;
 };
