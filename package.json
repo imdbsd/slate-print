@@ -31,11 +31,11 @@
     "build": "node scripts/build.mjs && tsc -p tsconfig.build.json",
     "test:unit": "jest",
     "test:ts": "pnpm tsc --noEmit --skipLibCheck",
-    "release:publish": "pnpm publish --tag",
+    "release:publish": "node scripts/release.mjs",
     "release:canary": "node scripts/release-canary.mjs",
-    "release:tag:patch": "pnpm version patch && pnpm release:publish",
-    "release:tag:minor": "pnpm version minor && pnpm release:publish",
-    "release:tag:major": "pnpm version major && pnpm release:publish",
+    "release:tag:patch": "node scripts/release.mjs patch",
+    "release:tag:minor": "node scripts/release.mjs minor",
+    "release:tag:major": "node scripts/release.mjs major",
     "prepublishOnly": "pnpm test:ts && pnpm build"
   },
   "repository": {
