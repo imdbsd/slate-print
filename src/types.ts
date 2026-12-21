@@ -1,6 +1,24 @@
-import type {CustomTypes, ScopeTypes} from '@imdbsd/slate-print';
+/**
+ * Augment this module to customize node types globally or per scope:
+ *
+ * declare module '@imdbsd/slate-print' {
+ *   export interface CustomTypes {
+ *     Block: MyBlock;
+ *   }
+ *   export interface ScopeTypes {
+ *     myScope: {
+ *       Block: MyScopedBlock;
+ *     };
+ *   }
+ * }
+ */
+export interface CustomTypes {
+  [key: string]: unknown;
+}
 
-export type {CustomTypes, ScopeTypes} from '@imdbsd/slate-print';
+export interface ScopeTypes {
+  [key: string]: unknown;
+}
 
 /**
  * Customizing type
