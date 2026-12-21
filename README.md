@@ -172,10 +172,14 @@ pnpm test:unit    # jest tests
 ### Releases
 
 ```bash
-# Regular releases
+# Regular releases (bumps package.json, commits, tags with the matching
+# CHANGELOG.md section as the annotated tag message, then publishes)
 pnpm release:tag:patch
 pnpm release:tag:minor
 pnpm release:tag:major
+
+# Publish the current version (tags v<version> with its CHANGELOG.md section)
+pnpm release:publish
 
 # Canary release: publishes <current_version>-canary-<random-word>
 # under the "canary" dist-tag, then restores package.json
