@@ -166,6 +166,8 @@ const Value = {
     document:
       valueJSON.document && getDocumentFromJSON<TScope>(valueJSON.document),
   }),
+  getTextFromNode,
+  getTextFromTextNode,
 };
 
 export default Value;
