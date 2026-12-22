@@ -1,6 +1,6 @@
 import type {
   ValueJSON,
-  Value,
+  ValueType,
   Data,
   DataJSON,
   Document,
@@ -17,80 +17,117 @@ import type {
 } from './types';
 import {generateKey} from './utils';
 
-export const getTextFromTextNode = (text: TextJSON): string =>
-  text.leaves.reduce(
-    (textStr: string, leaf: LeafJSON) => textStr + (leaf.text || ''),
+export const getTextFromTextNode = <TScope extends string = string>(
+  text: TextJSON<TScope>
+): string =>
+  ((text as any).leaves || []).reduce(
+    (textStr: string, leaf: LeafJSON<TScope>) =>
+      textStr + ((leaf as any).text || ''),
     ''
   );
 
-export const getTextFromNode = (node: NodeJSON): string =>
-  node.object === 'text'
-    ? getTextFromTextNode(node)
-    : Array.isArray(node.nodes)
-      ? node.nodes.reduce(
-          (textStr: string, n: NodeJSON) =>
+export const getTextFromNode = <TScope extends string = string>(
+  node: NodeJSON<TScope>
+): string => {
+  const n = node as any;
+  return n.object === 'text'
+    ? getTextFromTextNode<TScope>(node as TextJSON<TScope>)
+    : Array.isArray(n.nodes)
+      ? n.nodes.reduce(
+          (textStr: string, child: NodeJSON<TScope>) =>
             textStr +
-            (n.object === 'text' ? getTextFromTextNode(n) : getTextFromNode(n)),
+            ((child as any).object === 'text'
+              ? getTextFromTextNode<TScope>(child as TextJSON<TScope>)
+              : getTextFromNode<TScope>(child)),
           ''
         )
       : '';
+};
 
 const getDataFromJSON = (dataJSON?: DataJSON | null): Data =>
   dataJSON
     ? new Map(Object.entries(dataJSON) as Array<[string, unknown]>)
     : new Map();
 
-const getBlockFromJSON = (blockJSON: BlockJSON): Block =>
-  ({
+const getBlockFromJSON = <TScope extends string>(
+  blockJSON: BlockJSON<TScope>
+): Block<TScope> => {
+  const block = blockJSON as any;
+  return {
     object: 'block',
-    type: blockJSON.type,
+    type: block.type,
     key: generateKey(),
-    data: getDataFromJSON(blockJSON.data),
-    nodes: blockJSON.nodes && blockJSON.nodes.map(getNodeFromJSON as any),
+    data: getDataFromJSON(block.data),
+    nodes:
+      block.nodes &&
+      block.nodes.map((node: NodeJSON<TScope>) =>
+        getNodeFromJSON<TScope>(node)
+      ),
     get text() {
-      return getTextFromNode(blockJSON as any);
+      return getTextFromNode<TScope>(blockJSON as NodeJSON<TScope>);
     },
-  }) as Block;
+  } as Block<TScope>;
+};
 
-const getMarkFromJSON = (markJSON: MarkJSON): Mark => ({
-  key: generateKey(),
-  type: markJSON.type,
-  data: getDataFromJSON(markJSON.data),
-});
-
-const getLeafFromJSON = (leafJSON: LeafJSON): Leaf =>
-  ({
+const getMarkFromJSON = <TScope extends string>(
+  markJSON: MarkJSON<TScope>
+): Mark<TScope> => {
+  const mark = markJSON as any;
+  return {
     key: generateKey(),
-    text: leafJSON.text,
-    marks: leafJSON.marks && leafJSON.marks.map(getMarkFromJSON),
-  }) as Leaf;
+    type: mark.type,
+    data: getDataFromJSON(mark.data),
+  } as Mark<TScope>;
+};
 
-const getNodeFromJSON = (nodeJSON: NodeJSON): Node => {
-  switch (nodeJSON.object) {
+const getLeafFromJSON = <TScope extends string>(
+  leafJSON: LeafJSON<TScope>
+): Leaf<TScope> => {
+  const leaf = leafJSON as any;
+  return {
+    key: generateKey(),
+    text: leaf.text,
+    marks:
+      leaf.marks &&
+      leaf.marks.map((mark: MarkJSON<TScope>) => getMarkFromJSON<TScope>(mark)),
+  } as Leaf<TScope>;
+};
+
+const getNodeFromJSON = <TScope extends string>(
+  nodeJSON: NodeJSON<TScope>
+): Node<TScope> => {
+  const node = nodeJSON as any;
+  switch (node.object) {
     case 'block':
-      return getBlockFromJSON(nodeJSON as BlockJSON) as any;
+      return getBlockFromJSON<TScope>(
+        nodeJSON as BlockJSON<TScope>
+      ) as unknown as Node<TScope>;
     case 'inline':
       return {
         object: 'inline',
-        type: (nodeJSON as any).type,
+        type: node.type,
         key: generateKey(),
-        data: getDataFromJSON((nodeJSON as any).data),
+        data: getDataFromJSON(node.data),
         nodes:
-          (nodeJSON as any).nodes &&
-          (nodeJSON as any).nodes.map(getNodeFromJSON),
+          node.nodes &&
+          node.nodes.map((child: NodeJSON<TScope>) =>
+            getNodeFromJSON<TScope>(child)
+          ),
         get text() {
-          return getTextFromNode(nodeJSON as any);
+          return getTextFromNode<TScope>(nodeJSON);
         },
-      } as any;
+      } as Node<TScope>;
     case 'text':
     default: {
-      const leaves = (nodeJSON as TextJSON).leaves.map(getLeafFromJSON);
+      const leaves = node.leaves.map((leaf: LeafJSON<TScope>) =>
+        getLeafFromJSON<TScope>(leaf)
+      );
       return {
         object: 'text',
         key: generateKey(),
         leaves,
         get text() {
-          return getTextFromNode(nodeJSON as any);
+          return getTextFromNode<TScope>(nodeJSON);
         },
         get marks() {
           return leaves.reduce(
@@ -98,26 +135,39 @@ const getNodeFromJSON = (nodeJSON: NodeJSON): Node => {
             []
           );
         },
-      } as any;
+      } as Node<TScope>;
     }
   }
 };
 
-const getDocumentFromJSON = (documentJSON: DocumentJSON): Document =>
-  ({
+const getDocumentFromJSON = <TScope extends string>(
+  documentJSON: DocumentJSON<TScope>
+): Document<TScope> => {
+  const document = documentJSON as any;
+  return {
     object: 'document',
     key: generateKey(),
-    data: getDataFromJSON(documentJSON.data),
-    nodes: documentJSON.nodes && documentJSON.nodes.map(getBlockFromJSON),
-  }) as Document;
+    data: getDataFromJSON(document.data),
+    nodes:
+      document.nodes &&
+      document.nodes.map((block: BlockJSON<TScope>) =>
+        getBlockFromJSON<TScope>(block)
+      ),
+  } as Document<TScope>;
+};
 
 const Value = {
-  fromJSON: (valueJSON: ValueJSON): Value => ({
+  fromJSON: <TScope extends string = string>(
+    valueJSON: ValueJSON<TScope>
+  ): ValueType<TScope> => ({
     object: 'value',
     key: generateKey(),
     data: getDataFromJSON(valueJSON.data),
-    document: valueJSON.document && getDocumentFromJSON(valueJSON.document),
+    document:
+      valueJSON.document && getDocumentFromJSON<TScope>(valueJSON.document),
   }),
+  getTextFromNode,
+  getTextFromTextNode,
 };
 
 export default Value;

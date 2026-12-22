@@ -1,14 +1,16 @@
-import type {Plugin} from './plugin';
-import type {Value} from './types';
+import type {Plugin, ValueType} from './types';
 
-export type Command<K extends keyof Plugin> = NonNullable<Plugin[K]>;
+export type Command<
+  K extends keyof Plugin<TScope>,
+  TScope extends string = string,
+> = NonNullable<Plugin<TScope>[K]>;
 
-export default class Editor {
-  value: Value;
+export class Editor<TScope extends string = string> {
+  value: ValueType<TScope>;
   key: number = 0;
   generateId: typeof undefined | (() => string) = undefined;
 
-  constructor(value: Value, generateId?: () => string) {
+  constructor(value: ValueType<TScope>, generateId?: () => string) {
     this.value = value;
     this.generateId = generateId;
   }
@@ -18,8 +20,8 @@ export default class Editor {
     return this.generateId ? `${this.generateId()}-${key}` : `${key}`;
   };
 
-  run = <K extends keyof Plugin>(
-    plugins: Array<Plugin>,
+  run = <K extends keyof Plugin<TScope>>(
+    plugins: Array<Plugin<TScope>>,
     command: K,
     props: any
   ) => {
@@ -40,3 +42,5 @@ export default class Editor {
     return next();
   };
 }
+
+export default Editor;

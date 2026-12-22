@@ -1,52 +1,59 @@
 import * as React from 'react';
 import type {Text as TextType, Leaf as LeafType, Mark} from '../types';
-import type {Plugin, RenderMarkProps, RenderTextProps} from '../plugin';
+import type {Plugin, RenderMarkProps, RenderTextProps} from '../types';
 import Editor from '../editor';
 
-interface Props {
-  editor: Editor;
-  leaf: LeafType;
+interface Props<TScope extends string> {
+  editor: Editor<TScope>;
+  leaf: LeafType<TScope>;
   index: number;
-  node: TextType;
+  node: TextType<TScope>;
   offset: number;
-  plugins: Array<Plugin>;
+  plugins: Array<Plugin<TScope>>;
 }
 
-export const Leaf = React.memo<Props>(
-  ({editor, leaf, index, node, offset, plugins}) => {
-    const {marks} = leaf;
+const LeafInner = <TScope extends string>({
+  editor,
+  leaf,
+  index,
+  node,
+  offset,
+  plugins,
+}: Props<TScope>) => {
+  const {marks} = leaf as any;
 
-    const textNode = React.useMemo(() => {
-      return editor.run(plugins, 'renderText', {
-        attributes: {'data-key': index, key: index},
-        text: leaf.text || '',
-      } satisfies RenderTextProps);
-    }, [editor, index, leaf.text, plugins]);
+  const textNode = React.useMemo(() => {
+    return editor.run(plugins, 'renderText', {
+      attributes: {'data-key': index, key: index},
+      text: (leaf as any).text || '',
+    } satisfies RenderTextProps);
+  }, [editor, index, (leaf as any).text, plugins]);
 
-    const renderMarks = React.useCallback(
-      (children: React.ReactNode, mark: Mark) => {
-        const key = editor.generateKey();
+  const renderMarks = React.useCallback(
+    (children: React.ReactNode, mark: Mark<TScope>) => {
+      const key = editor.generateKey();
 
-        return (
-          editor.run(plugins, 'renderMark', {
-            mark,
-            attributes: {'data-key': key, key},
-            children,
-            editor,
-            marks,
-            node,
-            offset,
-            text: leaf.text || '',
-          } satisfies RenderMarkProps) || null
-        );
-      },
-      [editor, leaf.text, marks, node, offset, plugins]
-    );
+      return (
+        editor.run(plugins, 'renderMark', {
+          mark,
+          attributes: {'data-key': key, key},
+          children,
+          editor,
+          marks,
+          node: node as any,
+          offset,
+          text: (leaf as any).text || '',
+        } satisfies RenderMarkProps<TScope>) || null
+      );
+    },
+    [editor, (leaf as any).text, marks, node, offset, plugins]
+  );
 
-    return marks ? marks.reduce(renderMarks, textNode) : textNode;
-  }
-);
+  return marks ? marks.reduce(renderMarks, textNode) : textNode;
+};
 
-Leaf.displayName = 'Leaf';
+export const Leaf = React.memo(LeafInner) as typeof LeafInner;
+
+(Leaf as any).displayName = 'Leaf';
 
 export default Leaf;

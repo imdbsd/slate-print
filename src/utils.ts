@@ -1,11 +1,9 @@
-import * as React from 'react';
 import type {
-  RenderNodeFn,
-  RenderMarkFn,
-  RenderEditorFn,
   Plugin,
   RenderToArrayProps,
-} from './plugin';
+  RenderToArrayPluginProps,
+  RenderToArrayValue,
+} from './types';
 import type {
   Block,
   BlockJSON,
@@ -15,9 +13,8 @@ import type {
   NodeJSON,
   Text,
   TextJSON,
-  Value,
 } from './types';
-import defaultPlugin from './default-plugin';
+import {getDefaultPlugin} from './default-plugin';
 import Editor from './editor';
 
 export {default as Value} from './value';
@@ -25,34 +22,27 @@ export {default as Value} from './value';
 let n = 0;
 export const generateKey = () => `${n++}`;
 
-interface Props {
-  value: Value;
-  generateId?: () => string;
-  renderNode?: RenderNodeFn;
-  renderMark?: RenderMarkFn;
-  renderEditor?: RenderEditorFn;
-  plugins?: Array<Plugin>;
-}
-
-export const renderToArray = (props: Props) => {
+export const renderToArray = <TScope extends string = string>(
+  props: RenderToArrayProps<TScope>
+): RenderToArrayValue => {
   const {renderNode, renderMark, renderEditor} = props;
-  const propsPlugin: Plugin = {
-    renderNode: renderNode as any,
-    renderMark: renderMark as any,
-    renderEditor: renderEditor as any,
+  const propsPlugin: Plugin<TScope> = {
+    renderNode,
+    renderMark,
+    renderEditor,
   };
-  const plugins: Array<Plugin> = [
+  const plugins: Array<Plugin<TScope>> = [
     propsPlugin,
     ...(props.plugins || []),
-    defaultPlugin as any,
+    getDefaultPlugin<TScope>(),
   ];
-  const editor = new Editor(props.value, props.generateId);
+  const editor = new Editor<TScope>(props.value, props.generateId);
 
   return (
     (editor.run(plugins, 'renderToArray', {
       plugins,
       value: props.value,
-    } satisfies RenderToArrayProps) as Array<React.ReactNode>) || []
+    } satisfies RenderToArrayPluginProps<TScope>) as RenderToArrayValue) || []
   );
 };
 

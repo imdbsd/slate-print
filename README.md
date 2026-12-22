@@ -110,7 +110,7 @@ declare module '@imdbsd/slate-print' {
 }
 ```
 
-With this in place, `Block`, `Node`, `BlockJSON`, and `NodeJSON` (including inside `Value`, `RenderNodeProps`, and `RenderUtils` type guards) resolve to your redeclared types everywhere in your project.
+With this in place, `Block`, `Node`, `BlockJSON`, and `NodeJSON` (including inside `ValueType`, `RenderNodeProps`, and `RenderUtils` type guards) resolve to your redeclared types everywhere in your project.
 
 ### Scoped types
 
@@ -138,11 +138,11 @@ declare module '@imdbsd/slate-print' {
 Then use the scope generic:
 
 ```ts
-import type {Block, Node, Value} from '@imdbsd/slate-print';
+import type {Block, Node, ValueType} from '@imdbsd/slate-print';
 
 type ArticleBlock = Block<'article'>;
 type ArticleNode = Node<'article'>;
-type ArticleValue = Value<'article'>;
+type ArticleValue = ValueType<'article'>;
 ```
 
 If a scope does not define a given type, it falls back to `CustomTypes`, then to the base type.
@@ -158,7 +158,7 @@ The following keys can be provided in `CustomTypes` or inside a `ScopeTypes` sco
 - `default` export — `SlateRenderer` React component.
 - `Value` — `Value.fromJSON(valueJSON)` converts a JSON document to a renderable value.
 - `RenderUtils` — `renderToArray`, type guards (`isBlock`, `isInline`, `isText`, `isBlockType`, `isInlineType`, `isNodeType`, JSON variants), and `getData`.
-- Types — `Value`, `ValueJSON`, `Document`, `Node`, `Block`, `Inline`, `Text`, `Mark`, `Leaf`, and their JSON variants, all generic over an optional scope.
+- Types — `ValueType`, `ValueJSON`, `Document`, `Node`, `Block`, `Inline`, `Text`, `Mark`, `Leaf`, and their JSON variants, all generic over an optional scope.
 
 ## Development
 
