@@ -55,7 +55,8 @@ const words = [
 ];
 
 const word = words[randomInt(words.length)];
-const canaryVersion = `${pkg.version}-canary-${word}`;
+const timestamp = Date.now();
+const canaryVersion = `${pkg.version}-canary-${word}.${timestamp}`;
 
 // Replace only the top-level version field while preserving formatting.
 const updatedPackageJson = originalPackageJson.replace(
@@ -74,17 +75,18 @@ try {
 
   // npm dist-tags cannot be valid SemVer strings, so the canary version is
   // published under the `canary` dist-tag.
-  execFileSync(
-    'pnpm',
-    ['publish', '--tag', 'canary', '--no-git-checks'],
-    {stdio: 'inherit', cwd: root}
-  );
+  execFileSync('pnpm', ['publish', '--tag', 'canary', '--no-git-checks'], {
+    stdio: 'inherit',
+    cwd: root,
+  });
   published = true;
 } finally {
   writeFileSync(packageJsonPath, originalPackageJson);
 }
 
 if (published) {
-  console.log(`Published ${pkg.name}@${canaryVersion} under dist-tag "canary".`);
+  console.log(
+    `Published ${pkg.name}@${canaryVersion} under dist-tag "canary".`
+  );
   console.log(`Install with: pnpm add ${pkg.name}@canary`);
 }
