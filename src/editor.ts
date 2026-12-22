@@ -5,7 +5,7 @@ export type Command<
   TScope extends string = string,
 > = NonNullable<Plugin<TScope>[K]>;
 
-export default class Editor<TScope extends string = string> {
+export class Editor<TScope extends string = string> {
   value: ValueType<TScope>;
   key: number = 0;
   generateId: typeof undefined | (() => string) = undefined;
@@ -42,3 +42,5 @@ export default class Editor<TScope extends string = string> {
     return next();
   };
 }
+
+export default Editor;
