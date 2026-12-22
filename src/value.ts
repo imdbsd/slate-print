@@ -8,6 +8,7 @@ import type {
   BlockJSON,
   Block,
   TextJSON,
+  Text,
   Node,
   NodeJSON,
   LeafJSON,
@@ -18,7 +19,7 @@ import type {
 import {generateKey} from './utils';
 
 export const getTextFromTextNode = <TScope extends string = string>(
-  text: TextJSON<TScope>
+  text: TextJSON<TScope> | Text<TScope>
 ): string =>
   ((text as any).leaves || []).reduce(
     (textStr: string, leaf: LeafJSON<TScope>) =>
@@ -27,7 +28,7 @@ export const getTextFromTextNode = <TScope extends string = string>(
   );
 
 export const getTextFromNode = <TScope extends string = string>(
-  node: NodeJSON<TScope>
+  node: NodeJSON<TScope> | Node<TScope>
 ): string => {
   const n = node as any;
   return n.object === 'text'
